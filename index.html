@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthLens | Diabetes Readmission Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="assets/data.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">H<span>+</span></div><div><b>HEALTHLENS</b><small>DATA INTELLIGENCE</small></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <nav id="nav">
+      <button class="nav-item active" data-page="overview"><span>◈</span> Overview</button>
+      <button class="nav-item" data-page="descriptive"><span>▥</span> Descriptive Analytics</button>
+      <button class="nav-item" data-page="diagnostic"><span>⌕</span> Diagnostic Analytics</button>
+      <button class="nav-item" data-page="predictive"><span>⌁</span> Predictive Analytics</button>
+      <button class="nav-item" data-page="prescriptive"><span>✳</span> Prescriptive Analytics</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="live-indicator"><i></i> DATASET LOADED</div>
+      <small>UCI Diabetes 130-US Hospitals<br>1999–2008 · Historical dataset</small>
+      <div class="side-version">HEALTHLENS v2.0 <span>●</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">HEALTHCARE / ANALYTICS PLATFORM</div><h1 id="pageTitle">Overview</h1></div>
+      <div class="top-right"><span class="status-pill"><i></i> DEMO DATASET</span><div class="avatar">HL</div></div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="hero">
+        <div><div class="eyebrow cyan">READMISSION INTELLIGENCE SYSTEM</div><h2>Understand patterns.<br><em>Support better decisions.</em></h2>
+        <p>Integrated descriptive, diagnostic, predictive and prescriptive analytics for diabetes patient readmission records.</p></div>
+        <div class="hero-orbit"><div class="orbit-ring"></div><div class="orbit-core">H<span>+</span></div><div class="orbit-tag">DATA<br>INSIGHT</div></div>
+      </div>
+      <div class="section-head"><div><div class="eyebrow">01 / DATASET SNAPSHOT</div><h3>Hospital encounter overview</h3></div><span class="muted mono">SOURCE: UCI DIABETES 130-US HOSPITALS</span></div>
+      <div class="kpi-grid">
+        <article class="kpi"><div class="kpi-top">TOTAL ENCOUNTERS <span>↗</span></div><strong>101,766</strong><small>Records in full dataset</small><div class="kpi-line"><i style="width:100%"></i></div></article>
+        <article class="kpi"><div class="kpi-top">WITHIN 30 DAYS <span class="dot red"></span></div><strong>11,357</strong><small>11.16% of all encounters</small><div class="kpi-line"><i style="width:11.16%;background:var(--coral)"></i></div></article>
+        <article class="kpi"><div class="kpi-top">AFTER 30 DAYS <span class="dot amber"></span></div><strong>35,545</strong><small>34.93% of all encounters</small><div class="kpi-line"><i style="width:34.93%;background:var(--amber)"></i></div></article>
+        <article class="kpi"><div class="kpi-top">NO READMISSION <span class="dot green"></span></div><strong>54,864</strong><small>53.91% of all encounters</small><div class="kpi-line"><i style="width:53.91%;background:var(--green)"></i></div></article>
+      </div>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">DESCRIPTIVE / DISTRIBUTION</div><h3>Readmission status distribution</h3><p>Number of encounters by readmission outcome</p></div><span class="chip">101,766 records</span></div><div class="chart-wrap"><canvas id="overviewDonut"></canvas></div><div class="insight"><b>KEY INSIGHT</b><span>No readmission is the largest category, accounting for 53.91% of all encounters.</span></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">PREDICTIVE / IMPROVED MODEL</div><h3>Model performance</h3><p>Random Forest · uploaded prediction export</p></div><span class="chip">20,153 test records</span></div>
+          <div class="accuracy-block"><strong>52.98<small>%</small></strong><span>Overall accuracy</span></div>
+          <div class="metric-list"><div><span>Macro precision</span><b>44.93%</b><i><u style="width:44.93%"></u></i></div><div><span>Macro recall</span><b>46.12%</b><i><u style="width:46.12%"></u></i></div><div><span>Macro F1-score</span><b>45.15%</b><i><u style="width:45.15%"></u></i></div></div>
+          <div class="warning-note">Random Forest results from the supplied prediction export. Further validation is required before any clinical use.</div>
+        </article>
+      </div>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">DIAGNOSTIC / AGE</div><h3>Encounter volume by age group</h3><p>All three readmission outcomes combined</p></div></div><div class="chart-wrap medium"><canvas id="overviewAge"></canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">PRESCRIPTIVE / RISK TIERS</div><h3>Predicted risk segmentation</h3><p>Model test set · 20,153 patients</p></div></div><div class="chart-wrap medium"><canvas id="overviewRisk"></canvas></div><div class="legend-note"><span class="key green"></span> Lower <span class="key amber"></span> Moderate <span class="key coral"></span> High</div></article>
+      </div>
+      <div class="footnote">Interpretation note: these are historical encounter-level results from the supplied project analysis, not live hospital data or validated clinical predictions.</div>
+    </section>
+
+    <section class="page" id="page-descriptive">
+      <div class="page-intro"><div class="eyebrow">02 / WHAT HAPPENED?</div><h2>Descriptive analytics</h2><p>Summarises the distribution of diabetes patient encounters according to readmission outcome.</p></div>
+      <div class="kpi-grid three">
+        <article class="kpi"><div class="kpi-top">EARLY READMISSION</div><strong>11.16%</strong><small>11,357 encounters · within 30 days</small></article>
+        <article class="kpi"><div class="kpi-top">LATER READMISSION</div><strong>34.93%</strong><small>35,545 encounters · after 30 days</small></article>
+        <article class="kpi"><div class="kpi-top">NO READMISSION</div><strong>53.91%</strong><small>54,864 encounters</small></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">OUTCOME COMPOSITION</div><h3>Readmission status distribution</h3><p>X-axis: Readmission status · Y-axis: Number of patients (encounters)</p></div><span class="chip">Total: 101,766</span></div><div class="chart-wrap tall"><canvas id="descBar"></canvas></div><div class="insight"><b>INTERPRETATION</b><span>More than half of the encounters had no recorded readmission. Encounters readmitted after 30 days form the second-largest group.</span></div></article>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">SHARE OF TOTAL</div><h3>Outcome percentage</h3><p>Percentage of all 101,766 encounters</p></div></div><div class="chart-wrap"><canvas id="descDonut"></canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">SOURCE VALUES</div><h3>Readmission summary table</h3><p>Exact supplied counts and calculated percentages</p></div></div><div class="table-wrap"><table><thead><tr><th>Readmission status</th><th>Patients</th><th>Share</th></tr></thead><tbody id="descTable"></tbody></table></div></article>
+      </div>
+    </section>
+
+    <section class="page" id="page-diagnostic">
+      <div class="page-intro"><div class="eyebrow">03 / WHY DID IT HAPPEN?</div><h2>Diagnostic analytics</h2><p>Compares readmission outcomes across age, gender, hospital stay duration and previous hospital visits.</p></div>
+      <div class="filter-row"><span class="filter-label">CHART DISPLAY</span><select id="diagMode"><option value="count">Patient counts</option><option value="rate">Within-group percentage</option></select><span class="filter-hint">Switch to percentages to compare groups of different sizes fairly.</span></div>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">FACTOR 01 / AGE</div><h3>Readmission outcomes by age group</h3><p>X-axis: Age group · Y-axis: Number of patients / within-group percentage</p></div><span class="chip">10 age bands</span></div><div class="chart-wrap tall"><canvas id="ageChart"></canvas></div><div class="insight"><b>INTERPRETATION</b><span>The 70–80 age group has the highest encounter count across all three outcomes combined. Counts show volume, not individual readmission probability.</span></div></article>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">FACTOR 02 / GENDER</div><h3>Outcomes by gender</h3><p>X-axis: Gender · Y-axis: Patient count / percentage</p></div></div><div class="chart-wrap medium"><canvas id="genderChart"></canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">FACTOR 03 / LENGTH OF STAY</div><h3>Outcomes by hospital stay</h3><p>X-axis: Stay duration · Y-axis: Patient count / percentage</p></div></div><div class="chart-wrap medium"><canvas id="stayChart"></canvas></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">FACTOR 04 / PRIOR UTILISATION</div><h3>Outcomes by previous inpatient visits</h3><p>X-axis: Previous inpatient visits · Y-axis: Patient count / percentage</p></div></div><div class="chart-wrap tall"><canvas id="visitsChart"></canvas></div><div class="insight"><b>INTERPRETATION</b><span>The 5+ previous-visit group has a notably high share of within-30-day readmissions, although its total group size is much smaller. Use percentages to compare risk patterns.</span></div></article>
+      <div class="footnote">Diagnostic comparisons are descriptive associations. They do not establish that age, gender, length of stay or prior visits caused readmission.</div>
+    </section>
+
+    <section class="page" id="page-predictive">
+      <div class="page-intro"><div class="eyebrow">04 / WHAT MAY HAPPEN?</div><h2>Predictive analytics</h2><p>Evaluates the improved Random Forest model using 20,153 held-out test records from the supplied prediction export. The original Logistic Regression remains available in the comparison.</p></div>
+      <div class="kpi-grid four">
+        <article class="kpi"><div class="kpi-top">TEST RECORDS</div><strong>20,153</strong><small>Held-out prediction records</small></article>
+        <article class="kpi"><div class="kpi-top">RANDOM FOREST ACCURACY</div><strong>52.98%</strong><small>10,677 correct predictions</small></article>
+        <article class="kpi"><div class="kpi-top">MACRO PRECISION</div><strong>44.93%</strong><small>Equal-weight class average</small></article>
+        <article class="kpi"><div class="kpi-top">MACRO F1-SCORE</div><strong>45.15%</strong><small>Equal-weight class average</small></article>
+      </div>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">MODEL OUTPUT</div><h3>Predicted category distribution</h3><p>Predicted class counts from the uploaded Random Forest CSV</p></div></div><div class="chart-wrap medium"><canvas id="predictedChart"></canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">CONFIDENCE PROFILE</div><h3>Maximum predicted probability</h3><p>Distribution of each record's highest class probability</p></div></div><div class="chart-wrap medium"><canvas id="probChart"></canvas></div><div class="insight"><b>HOW TO READ</b><span>Each record is grouped by its highest probability among the three predicted classes. This is a model-confidence summary, not a guarantee that the prediction is correct.</span></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">MODEL VALIDATION / RANDOM FOREST</div><h3>Confusion matrix heatmap</h3><p>Rows: actual category · Columns: predicted category · Darker/brighter cells indicate larger counts</p></div><span class="chip">Diagonal = correct predictions</span></div><div class="table-wrap"><table class="matrix heatmap-matrix" id="matrixTable"></table></div><div class="insight"><b>INTERPRETATION</b><span>The model correctly classified 663 records within 30 days, 3,179 records readmitted after 30 days, and 6,835 records with no readmission. Off-diagonal cells are misclassifications.</span></div></article>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">OVERALL PERFORMANCE</div><h3>Random Forest evaluation metrics</h3><p>Calculated directly from the uploaded prediction CSV</p></div></div><div class="table-wrap"><table><thead><tr><th>Metric</th><th>Score</th></tr></thead><tbody id="metricTable"></tbody></table></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">CLASS-LEVEL EVALUATION</div><h3>Precision, recall and F1-score</h3><p>Scores for each readmission outcome</p></div></div><div class="chart-wrap medium"><canvas id="classMetricChart"></canvas></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">MODEL COMPARISON</div><h3>Logistic Regression versus Random Forest</h3><p>Comparison metrics supplied for the six model configurations</p></div><span class="chip">Reported comparison experiment</span></div><div class="chart-wrap tall"><canvas id="modelCompareChart"></canvas></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Macro precision</th><th>Macro recall</th><th>Macro F1</th></tr></thead><tbody id="modelCompareTable"></tbody></table></div><div class="warning-note">Data consistency note: the supplied comparison table reports Random Forest at 53.60%, while metrics recalculated from the uploaded prediction CSV give 52.98%. These appear to represent different runs or exports. The detailed evaluation above uses the CSV; the comparison chart preserves the separately supplied model-comparison figures. Confirm the matching run before final submission.</div></article>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">PREDICTIVE FINDINGS</div><h3>Interpretation of the Random Forest results</h3></div></div><ul class="bullet-insights"><li><b>Not readmitted:</b> strongest class performance, with 67.81% precision, 62.06% recall and 64.81% F1-score.</li><li><b>Readmitted after 30 days:</b> moderate performance, with a 45.90% F1-score.</li><li><b>Readmitted within 30 days:</b> weakest class performance, with a 24.74% F1-score. This indicates that early readmission is difficult for the model to identify.</li><li><b>Overall:</b> the CSV-derived accuracy is 52.98%, and macro F1 is 45.15%. Accuracy alone should not be used to judge the model because class-level performance differs.</li></ul></article>
+      <div class="footnote">All detailed Random Forest metrics and the confusion matrix are calculated from the uploaded 20,153-row prediction export. These are experimental academic results using historical data, not a diagnosis or validated clinical prediction tool. The separate comparison figures must be reconciled against the exact model run before formal reporting.</div>
+    </section>
+
+    <section class="page" id="page-prescriptive">
+      <div class="page-intro"><div class="eyebrow">05 / WHAT SHOULD BE DONE?</div><h2>Prescriptive analytics</h2><p>Translates the model's risk segmentation into proposed follow-up actions for care teams.</p></div>
+      <div class="kpi-grid three">
+        <article class="kpi"><div class="kpi-top">TEST POPULATION</div><strong>20,153</strong><small>Patients in risk segmentation</small></article>
+        <article class="kpi"><div class="kpi-top">HIGH-RISK SEGMENT</div><strong>6,379</strong><small>31.65% of test population</small></article>
+        <article class="kpi"><div class="kpi-top">MODERATE SEGMENT</div><strong>11,097</strong><small>55.06% of test population</small></article>
+      </div>
+      <div class="grid two">
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">RISK SEGMENTATION</div><h3>Patient distribution by probability category</h3><p>X-axis: Risk category · Y-axis: Number of patients</p></div></div><div class="chart-wrap medium"><canvas id="riskBar"></canvas></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="eyebrow">POPULATION SHARE</div><h3>Risk category percentage</h3><p>Share of 20,153 patients</p></div></div><div class="chart-wrap medium"><canvas id="riskDonut"></canvas></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">DECISION SUPPORT FRAMEWORK</div><h3>Proposed healthcare actions</h3><p>Suggested actions by model-generated probability category</p></div><span class="chip">Recommendations, not automated decisions</span></div><div class="action-list" id="actionList"></div></article>
+      <article class="panel"><div class="panel-head"><div><div class="eyebrow">RISK SUMMARY</div><h3>Prescriptive segmentation table</h3><p>Exact supplied counts and percentages</p></div></div><div class="table-wrap"><table><thead><tr><th>Probability category</th><th>Patients</th><th>Percentage</th></tr></thead><tbody id="riskTable"></tbody></table></div></article>
+      <div class="warning-note large">Clinical safety: the risk groups and actions are proposed academic decision-support recommendations. They must not replace clinician judgement. The underlying model has 49.80% accuracy and requires further validation before real-world use.</div>
+    </section>
+
+    <footer><span>HEALTHLENS / DIABETES READMISSION ANALYTICS</span><span>ACADEMIC PROJECT · HISTORICAL DATA · 1999–2008</span></footer>
+  </main>
+</div>
+<script src="app.js"></script>
+</body></html>

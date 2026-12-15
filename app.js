@@ -1,0 +1,42 @@
+const D=window.HEALTHLENS_DATA;
+const C={cyan:'#48d7e8',blue:'#6598ff',coral:'#ff7185',amber:'#ffbf69',green:'#51d6a0',purple:'#b49bff'};
+Chart.defaults.color='#91a6bd';Chart.defaults.font.family='Manrope';Chart.defaults.font.size=10;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=7;Chart.defaults.plugins.legend.labels.padding=16;
+const fmt=n=>Number(n).toLocaleString('en-US');
+const pct=(n,t)=>(n/t*100).toFixed(2)+'%';
+function baseOptions(yTitle,stacked=false){return {responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${Number(c.parsed.y).toLocaleString()}`}}},scales:{x:{stacked,grid:{display:false},title:{display:true,text:'Category',color:'#9ab0c5',font:{size:10,weight:'600'}},ticks:{color:'#91a6bd',maxRotation:20}},y:{stacked,beginAtZero:true,grid:{color:'#203149'},title:{display:true,text:yTitle,color:'#9ab0c5',font:{size:10,weight:'600'}},ticks:{callback:v=>Number(v).toLocaleString()}}}}}
+function bar(id,labels,sets,yTitle,stacked=false){return new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets:sets.map(s=>({label:s.label,data:s.data,backgroundColor:s.color,borderRadius:4,borderSkipped:false,maxBarThickness:stacked?35:48}))},options:baseOptions(yTitle,stacked)})}
+function doughnut(id,labels,values,colors){return new Chart(document.getElementById(id),{type:'doughnut',data:{labels,datasets:[{data:values,backgroundColor:colors,borderColor:'#101b2c',borderWidth:4,hoverOffset:7}]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.label}: ${fmt(c.raw)} (${pct(c.raw,values.reduce((a,b)=>a+b,0))})`}}}}})}
+function datasets(obj){return [{label:'Within 30 days',data:obj.within30,color:C.coral},{label:'After 30 days',data:obj.after30,color:C.amber},{label:'No readmission',data:obj.no,color:C.green}]}
+const outcomes=D.descriptive;
+doughnut('overviewDonut',outcomes.labels,outcomes.values,[C.coral,C.amber,C.green]);
+const ageTotals=D.diagnostic.age.within30.map((v,i)=>v+D.diagnostic.age.after30[i]+D.diagnostic.age.no[i]);
+bar('overviewAge',D.diagnostic.ageLabels,[{label:'All encounters',data:ageTotals,color:C.cyan}],'Number of encounters');
+doughnut('overviewRisk',D.prescriptive.labels,D.prescriptive.values,[C.green,C.amber,C.coral]);
+bar('descBar',outcomes.labels,[{label:'Encounters',data:outcomes.values,color:C.cyan}],'Number of encounters');
+doughnut('descDonut',outcomes.labels,outcomes.values,[C.coral,C.amber,C.green]);
+document.getElementById('descTable').innerHTML=outcomes.labels.map((l,i)=>`<tr><td>${l}</td><td>${fmt(outcomes.values[i])}</td><td>${pct(outcomes.values[i],outcomes.total)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${fmt(outcomes.total)}</b></td><td><b>100.00%</b></td></tr>`;
+const charts={};
+function diagValues(obj,mode){if(mode==='count')return datasets(obj);let total=obj.within30.map((v,i)=>v+obj.after30[i]+obj.no[i]);return [{label:'Within 30 days',data:obj.within30.map((v,i)=>v/total[i]*100),color:C.coral},{label:'After 30 days',data:obj.after30.map((v,i)=>v/total[i]*100),color:C.amber},{label:'No readmission',data:obj.no.map((v,i)=>v/total[i]*100),color:C.green}]}
+function makeDiag(id,labels,obj,mode){if(charts[id])charts[id].destroy();let sets=diagValues(obj,mode);charts[id]=bar(id,labels,sets,mode==='count'?'Number of encounters':'Within-group percentage (%)',true);if(mode==='rate'){charts[id].options.scales.y.ticks.callback=v=>v+'%';charts[id].options.scales.y.max=100;charts[id].update()}}
+const mode=document.getElementById('diagMode');
+function renderDiag(){let m=mode.value;makeDiag('ageChart',D.diagnostic.ageLabels,D.diagnostic.age,m);makeDiag('genderChart',D.diagnostic.genderLabels,D.diagnostic.gender,m);makeDiag('stayChart',D.diagnostic.stayLabels,D.diagnostic.stay,m);makeDiag('visitsChart',D.diagnostic.visitsLabels,D.diagnostic.visits,m)}
+mode.addEventListener('change',renderDiag);renderDiag();
+// Predictive analytics: detailed Random Forest results recalculated from uploaded CSV.
+const P=D.predictive;
+bar('predictedChart',P.predictedLabels,[{label:'Predicted records',data:P.predicted,color:C.blue}],'Number of records');
+bar('probChart',P.probabilityLabels,[{label:'Records',data:P.probability,color:C.cyan}],'Number of records');
+const maxCM=Math.max(...P.confusion.flat());
+document.getElementById('matrixTable').innerHTML=`<thead><tr><th>Actual / Predicted</th>${P.confusionLabels.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${P.confusion.map((row,i)=>`<tr><th>${P.confusionLabels[i]}</th>${row.map((v,j)=>{let a=v/maxCM;let bg=`rgba(72,215,232,${(0.10+a*0.72).toFixed(3)})`;return `<td class="${i===j?'diag':'off'}" style="background:${bg};color:#f4fbff">${fmt(v)}<small>${pct(v,row.reduce((x,y)=>x+y,0))}</small></td>`}).join('')}</tr>`).join('')}</tbody>`;
+document.getElementById('metricTable').innerHTML=Object.entries(P.metrics).map(([k,v])=>`<tr><td>${k}</td><td>${v.toFixed(2)}%</td></tr>`).join('');
+new Chart(document.getElementById('classMetricChart'),{type:'line',data:{labels:P.classMetrics.map(x=>x.label),datasets:[{label:'Precision',data:P.classMetrics.map(x=>x.precision),borderColor:C.cyan,backgroundColor:C.cyan,tension:.25},{label:'Recall',data:P.classMetrics.map(x=>x.recall),borderColor:C.amber,backgroundColor:C.amber,tension:.25},{label:'F1-score',data:P.classMetrics.map(x=>x.f1),borderColor:C.green,backgroundColor:C.green,tension:.25}]},options:{...baseOptions('Score (%)'),scales:{...baseOptions('Score (%)').scales,y:{...baseOptions('Score (%)').scales.y,max:100,ticks:{callback:v=>v+'%'}}}}});
+const modelLabels=P.models.map(m=>m.name.replace(' (reported comparison run)','').replace(' (comparison run)',''));
+new Chart(document.getElementById('modelCompareChart'),{type:'line',data:{labels:modelLabels,datasets:[{label:'Accuracy',data:P.models.map(m=>m.accuracy),borderColor:C.cyan,backgroundColor:C.cyan,tension:.2},{label:'Macro precision',data:P.models.map(m=>m.precision),borderColor:C.coral,backgroundColor:C.coral,tension:.2},{label:'Macro recall',data:P.models.map(m=>m.recall),borderColor:C.amber,backgroundColor:C.amber,tension:.2},{label:'Macro F1',data:P.models.map(m=>m.f1),borderColor:C.green,backgroundColor:C.green,tension:.2}]},options:{...baseOptions('Score (%)'),scales:{...baseOptions('Score (%)').scales,x:{...baseOptions('Score (%)').scales.x,ticks:{maxRotation:35,minRotation:20}},y:{...baseOptions('Score (%)').scales.y,suggestedMax:60}}}});
+document.getElementById('modelCompareTable').innerHTML=P.models.map(m=>`<tr><td>${m.name}</td><td>${m.accuracy.toFixed(2)}%</td><td>${m.precision.toFixed(2)}%</td><td>${m.recall.toFixed(2)}%</td><td>${m.f1.toFixed(2)}%</td></tr>`).join('');
+// Existing prescriptive analysis is retained as supplied; it is not recalculated from the new CSV.
+bar('riskBar',D.prescriptive.labels,[{label:'Records',data:D.prescriptive.values,color:C.cyan}],'Number of records');
+doughnut('riskDonut',D.prescriptive.labels,D.prescriptive.values,[C.green,C.amber,C.coral]);
+document.getElementById('riskTable').innerHTML=D.prescriptive.labels.map((l,i)=>`<tr><td>${l}</td><td>${fmt(D.prescriptive.values[i])}</td><td>${D.prescriptive.percentages[i].toFixed(2)}%</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${fmt(D.prescriptive.total)}</b></td><td><b>100.00%</b></td></tr>`;
+document.getElementById('actionList').innerHTML=D.prescriptive.actions.map(a=>`<div class="action-card"><div class="action-level ${a.level.toLowerCase()}">${a.level.toUpperCase()}<br>PRIORITY</div><p>${a.action}</p><div class="action-count">${fmt(a.count)}<small>RECORDS</small></div></div>`).join('');
+const titles={overview:'Overview',descriptive:'Descriptive Analytics',diagnostic:'Diagnostic Analytics',predictive:'Predictive Analytics',prescriptive:'Prescriptive Analytics'};
+document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+btn.dataset.page).classList.add('active');document.getElementById('pageTitle').textContent=titles[btn.dataset.page];setTimeout(()=>Object.values(Chart.instances).forEach(c=>c.resize()),50)}));
